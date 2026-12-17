@@ -1,0 +1,270 @@
+/* styles.css
+   Mobile-first: styles are written for a phone, then widened for bigger screens.
+   Colours live in variables at the top so they're easy to change in one place. */
+
+:root {
+  --bg: #0f1115;
+  --surface: #181b22;
+  --surface-2: #222631;
+  --border: #2e3340;
+  --text: #e8eaf0;
+  --muted: #9aa1b2;
+  --primary: #7c9cff;
+  --danger: #ff7a7a;
+  --radius: 14px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  /* room for the bottom tab bar */
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+
+.topbar {
+  padding: 14px 16px calc(10px) 16px;
+  padding-top: calc(14px + env(safe-area-inset-top));
+}
+.topbar h1 { font-size: 1rem; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------- Small text helpers ---------- */
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.center { text-align: center; }
+.link { color: var(--primary); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;            /* comfortable for thumbs */
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #0b0d12; }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 34px; padding: 0 12px; font-size: 0.85rem; }
+.btn.danger { color: var(--danger); }
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.icon-btn:hover { color: var(--danger); background: var(--surface-2); }
+
+/* ---------- Form fields ---------- */
+input, select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;               /* 16px stops iPhones zooming in on tap */
+}
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-weight: 600; font-size: 0.9rem; }
+.field input, .field select, .field textarea { font-weight: 400; font-size: 1rem; }
+.field-row { display: flex; gap: 12px; }
+.field-row .field { flex: 1; }
+
+/* Priority 1-5 picker */
+.segmented { display: flex; gap: 6px; }
+.seg { flex: 1; position: relative; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; pointer-events: none; }
+.seg span {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 44px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg);
+  cursor: pointer; font-weight: 600;
+}
+.seg input:checked + span { background: var(--primary); border-color: var(--primary); color: #0b0d12; }
+.seg input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- Page headers ---------- */
+.page-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
+.page-head h2 { font-size: 1.5rem; }
+
+.empty {
+  text-align: center;
+  padding: 28px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  margin: 16px 0;
+}
+.hint {
+  background: var(--surface);
+  border-left: 3px solid var(--primary);
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+
+/* ---------- Focus area cards ---------- */
+.card-list, .task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.card-list { margin-top: 16px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 14px 8px;
+}
+.card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.card-title { font-weight: 700; font-size: 1.05rem; }
+.priority { color: var(--accent); letter-spacing: 2px; font-size: 0.8rem; white-space: nowrap; }
+.card-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 6px; }
+
+/* ---------- Day planner ---------- */
+.day-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 8px; }
+.day-nav .btn { font-size: 1.5rem; width: 48px; padding: 0; }
+.day-title { text-align: center; }
+.day-title h2 { font-size: 1.5rem; }
+
+.quick-add {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin: 12px 0;
+}
+.quick-add > input { margin-bottom: 8px; }
+.quick-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quick-add-row select { grid-column: 1 / -1; }
+.quick-add-row .btn { grid-column: 1 / -1; }
+.quick-add p { margin: 8px 0 0; }
+
+.progress-line { display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; }
+.bar { flex: 1; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
+
+.section-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 20px 0 8px;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 4px 4px 4px 8px;
+}
+.task-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 8px 4px;
+  cursor: pointer;
+  min-width: 0;
+}
+.task-title { overflow-wrap: anywhere; }
+.task-meta { font-size: 0.8rem; color: var(--muted); }
+.task.done .task-title { text-decoration: line-through; color: var(--muted); }
+
+/* Round tick box */
+.check { position: relative; display: flex; padding: 8px; cursor: pointer; }
+.check input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; }
+.check span {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.check input:checked + span { background: var(--accent); border-color: var(--accent); }
+.check input:checked + span::after { content: "✓"; color: #0b0d12; font-weight: 800; font-size: 0.85rem; }
+.check input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- Pop-up dialog ---------- */
+dialog {
+  width: min(92vw, 460px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  padding: 20px;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.dialog-form h2 { font-size: 1.2rem; margin-bottom: 16px; }
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+/* ---------- Bottom tab bar ---------- */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: center;
+  background: rgba(15, 17, 21, 0.95);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+  backdrop-filter: blur(8px);
+}
+.tabbar a {
+  flex: 1;
+  max-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0 10px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.tab-icon { font-size: 1.3rem; filter: grayscale(1); opacity: 0.7; }
+.tabbar a.active { color: var(--primary); }
+.tabbar a.active .tab-icon { filter: none; opacity: 1; }
+
+/* ---------- Wider screens (tablets / laptops) ---------- */
+@media (min-width: 640px) {
+  .quick-add-row { grid-template-columns: 2fr 1fr 1fr auto; }
+  .quick-add-row select, .quick-add-row .btn { grid-column: auto; }
+}
