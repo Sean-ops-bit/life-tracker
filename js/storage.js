@@ -43,6 +43,7 @@ let data = loadData();
 // Call this after every change so it survives a page refresh.
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (typeof scheduleAutoBackup === 'function') scheduleAutoBackup(); // see autobackup.js
 }
 
 // Gives every focus area and task its own unique id.
@@ -99,6 +100,8 @@ function restoreBackup(file) {
 function eraseAllData() {
   if (!confirm('Erase ALL your focus areas, plans, check-ins and settings? This can\'t be undone.')) return;
   if (!confirm('Last chance: really erase everything? (Download a backup first if you might want it.)')) return;
+  // Stop automatic backup first, so your backup file keeps your last real data.
+  if (typeof turnOffAutoBackup === 'function' && autoBackup.handle) turnOffAutoBackup();
   data = emptyData();
   saveData();
   render();

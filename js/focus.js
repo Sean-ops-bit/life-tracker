@@ -50,6 +50,7 @@ function renderFocusPage(container) {
     fileInput.value = '';
   };
   container.querySelector('#erase-all').onclick = eraseAllData;
+  bindAutoBackupButtons(container);
 
   // Wire up the buttons we just drew.
   container.querySelector('#add-focus').onclick = () => openFocusForm();
@@ -69,15 +70,17 @@ function yourDataHtml() {
   const last = data.settings.lastBackup;
   const daysUsed = Object.keys(data.days).length;
   const daysSinceBackup = last ? Math.round((keyToDate(todayKey()) - keyToDate(last)) / 86400000) : null;
-  const needsBackup = daysUsed >= 7 && (daysSinceBackup === null || daysSinceBackup >= 14);
+  const autoOn = autoBackup.status === 'on';
+  const needsBackup = !autoOn && daysUsed >= 7 && (daysSinceBackup === null || daysSinceBackup >= 14);
 
   return `
     <h3 class="section-title">Your data</h3>
     <div class="panel">
-      <p class="small">Everything is saved only in this browser, on this device.
-        Download a backup now and then so you don't lose it.</p>
+      <p class="small">Everything saves automatically in this browser, on this device.
+        A backup is an extra copy in case the browser's data is ever cleared.</p>
+      ${autoBackupHtml()}
       ${needsBackup ? `<div class="hint warn">${last ? `Last backup was ${daysSinceBackup} days ago.` : 'You haven\'t made a backup yet.'}</div>` : ''}
-      ${last && !needsBackup ? `<p class="muted small">Last backup: ${formatLongDate(last)}</p>` : ''}
+      ${last && !needsBackup ? `<p class="muted small">Last downloaded backup: ${formatLongDate(last)}</p>` : ''}
       <div class="button-row">
         <button class="btn" id="backup-download">⬇ Download backup</button>
         <button class="btn" id="backup-restore">⬆ Restore from backup</button>

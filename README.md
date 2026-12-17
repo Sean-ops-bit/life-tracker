@@ -50,9 +50,14 @@ the web. The two easiest free options:
 - Data is saved **in the browser you use, on that device only**. Your phone and laptop
   each keep their own separate copy; they don't sync.
 - Clearing your browser's data/history for the site **deletes it**.
-- So: **Focus tab → Your data → Download backup** now and then. It saves a
-  `.json` file. **Restore from backup** loads one back in. You can also use this to move
-  your data from one device to another. The app reminds you if it's been 2+ weeks.
+- **Automatic backup (laptop, Edge or Chrome):** Focus tab → Your data → **Turn on automatic
+  backup**, then pick a file (e.g. in OneDrive). From then on every change is copied there
+  within a couple of seconds. After restarting, the browser may ask you to tap **Allow** once
+  in the banner at the top.
+- **Manual backup (any device):** **Download backup** saves a `.json` file;
+  **Restore from backup** loads one back in. Use this to move your data from one device to another.
+- Backup files are ignored by git (`*backup*.json` in `.gitignore`), so they're never
+  uploaded with the code.
 
 ---
 
@@ -84,6 +89,7 @@ js/stats.js           maths: completion %, average ratings, streaks (only reads 
 js/progress.js        📈 Progress screen and its charts (drawn as SVG, no library)
 js/suggestions.js     the rules that spot problems + "suggestion providers"
 js/tips.js            💡 Tips screen and the rule editor
+js/autobackup.js      automatic backup to a file you choose
 js/app.js             picks which screen to show, the shared pop-up, starts everything
 sw.js                 lets the app open offline once installed
 manifest.webmanifest  the app's name/icon for "Add to Home Screen"

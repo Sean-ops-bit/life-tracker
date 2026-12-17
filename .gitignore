@@ -1,3 +1,6 @@
+# Your personal backups must never be uploaded with the code
+*backup*.json
+
 # Editor / tool settings that aren't part of the app
 .claude/
 .vscode/

@@ -24,6 +24,8 @@ function render() {
   else if (page === 'checkin') renderCheckinPage(app, dateKey);
   else renderDayPage(app, dateKey);
 
+  renderBanner(); // the automatic-backup banner, if it needs your attention
+
   // Highlight the current tab in the bottom bar.
   const activeTab = page;
   document.querySelectorAll('.tabbar a').forEach((link) => {
@@ -77,3 +79,4 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 render();
+initAutoBackup(); // see autobackup.js
