@@ -9,13 +9,16 @@
 //       tasks: [ { id, title, focusId, start, end, done, movedTo? } ],
 //       checkin: { ratings: { <focusId>: 1-5 }, note, completedAt }   (added by the check-in)
 //     }
+//   },
+//   settings: {
+//     rules: { <ruleId>: { enabled, threshold, tips: [...] } }   (your edits on the Tips screen)
 //   }
 // }
 
 const STORAGE_KEY = 'lifeTracker.v1';
 
 function emptyData() {
-  return { focusAreas: [], days: {} };
+  return { focusAreas: [], days: {}, settings: {} };
 }
 
 function loadData() {
@@ -26,6 +29,7 @@ function loadData() {
     return {
       focusAreas: parsed.focusAreas || [],
       days: parsed.days || {},
+      settings: parsed.settings || {},
     };
   } catch (error) {
     console.error('Saved data was unreadable, starting fresh.', error);

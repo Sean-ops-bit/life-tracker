@@ -44,6 +44,8 @@ function renderPlanPage(container) {
       </div>
       <ul class="task-list">${unfinished.map(unfinishedHtml).join('')}</ul>` : ''}
 
+    ${strugglingHintHtml()}
+
     <h3 class="section-title">Priority check</h3>
     ${areas.length === 0
       ? '<p class="muted small"><a class="link" href="#/focus">Add focus areas</a> to see how tomorrow covers them.</p>'
@@ -83,6 +85,16 @@ function renderPlanPage(container) {
       form.elements.title.focus({ preventScroll: true });
     };
   });
+}
+
+// "💡 Fitness and Money need attention" with a link to the Tips screen.
+function strugglingHintHtml() {
+  const { reports } = findStrugglingAreas();
+  if (reports.length === 0) return '';
+  const names = reports.map((r) => esc(r.area.name));
+  const list = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  return `<div class="hint warn">💡 ${list} ${names.length === 1 ? 'needs' : 'need'} attention.
+    <a class="link" href="#/tips">See tips</a> you can add to tomorrow.</div>`;
 }
 
 function tasksForArea(day, areaId) {
