@@ -6,17 +6,19 @@
 //   #/day/2026-12-18   -> the planner for that date
 //   #/checkin          -> today's check-in (or #/checkin/2026-12-16 for another day)
 //   #/plan             -> plan tomorrow
+//   #/progress         -> charts and streaks
 //   #/focus            -> focus areas
 
 function render() {
   const parts = (location.hash || '#/day').replace(/^#\/?/, '').split('/');
-  const pages = ['day', 'checkin', 'plan', 'focus'];
+  const pages = ['day', 'checkin', 'plan', 'progress', 'focus'];
   const page = pages.includes(parts[0]) ? parts[0] : 'day';
   const dateKey = isValidKey(parts[1] || '') ? parts[1] : todayKey();
   const app = document.getElementById('app');
 
   if (page === 'focus') renderFocusPage(app);
   else if (page === 'plan') renderPlanPage(app);
+  else if (page === 'progress') renderProgressPage(app);
   else if (page === 'checkin') renderCheckinPage(app, dateKey);
   else renderDayPage(app, dateKey);
 
