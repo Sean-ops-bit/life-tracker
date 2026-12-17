@@ -5,7 +5,10 @@
 // {
 //   focusAreas: [ { id, name, goal, priority, color } ],
 //   days: {
-//     "2026-12-17": { tasks: [ { id, title, focusId, start, end, done } ] }
+//     "2026-12-17": {
+//       tasks: [ { id, title, focusId, start, end, done, movedTo? } ],
+//       checkin: { ratings: { <focusId>: 1-5 }, note, completedAt }   (added by the check-in)
+//     }
 //   }
 // }
 

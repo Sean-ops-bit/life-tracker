@@ -4,22 +4,24 @@
 // The app uses the part of the address after "#" to know which screen you're on:
 //   #/day              -> today's planner
 //   #/day/2026-12-18   -> the planner for that date
+//   #/checkin          -> today's check-in (or #/checkin/2026-12-16 for another day)
+//   #/plan             -> plan tomorrow
 //   #/focus            -> focus areas
 
 function render() {
   const parts = (location.hash || '#/day').replace(/^#\/?/, '').split('/');
-  const page = parts[0] || 'day';
+  const pages = ['day', 'checkin', 'plan', 'focus'];
+  const page = pages.includes(parts[0]) ? parts[0] : 'day';
+  const dateKey = isValidKey(parts[1] || '') ? parts[1] : todayKey();
   const app = document.getElementById('app');
 
-  if (page === 'focus') {
-    renderFocusPage(app);
-  } else {
-    const dateKey = isValidKey(parts[1] || '') ? parts[1] : todayKey();
-    renderDayPage(app, dateKey);
-  }
+  if (page === 'focus') renderFocusPage(app);
+  else if (page === 'plan') renderPlanPage(app);
+  else if (page === 'checkin') renderCheckinPage(app, dateKey);
+  else renderDayPage(app, dateKey);
 
   // Highlight the current tab in the bottom bar.
-  const activeTab = page === 'focus' ? 'focus' : 'day';
+  const activeTab = page;
   document.querySelectorAll('.tabbar a').forEach((link) => {
     link.classList.toggle('active', link.dataset.tab === activeTab);
   });

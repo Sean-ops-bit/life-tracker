@@ -2,30 +2,53 @@
 // The daily planner: one page per day with tasks.
 // A task with a start time is a "time block" and shows in the Schedule section.
 // A task without a time shows in the Tasks list.
+//
+// Some pieces here (the quick-add form, the task list, the button wiring) are
+// shared with the Check-in and Plan tomorrow screens, so they live in their
+// own small functions.
 
 // Remembers the focus area you picked last, so adding several tasks is quicker.
 let lastFocusId = '';
 
 function renderDayPage(container, dateKey) {
   const day = data.days[dateKey] || { tasks: [] };
-  const timed = day.tasks.filter((t) => t.start).sort((a, b) => a.start.localeCompare(b.start));
-  const untimed = day.tasks.filter((t) => !t.start);
-  const doneCount = day.tasks.filter((t) => t.done).length;
+  const isToday = dateKey === todayKey();
+  const isEvening = new Date().getHours() >= 17;
 
   container.innerHTML = `
-    <div class="day-nav">
-      <a class="btn ghost" href="#/day/${addDays(dateKey, -1)}" aria-label="Previous day">‹</a>
-      <div class="day-title">
-        <h2>${formatDayTitle(dateKey)}</h2>
-        <div class="muted small">${formatLongDate(dateKey)}</div>
-      </div>
-      <a class="btn ghost" href="#/day/${addDays(dateKey, 1)}" aria-label="Next day">›</a>
-    </div>
-    ${dateKey !== todayKey() ? '<p class="center"><a class="link small" href="#/day">Back to today</a></p>' : ''}
+    ${dayNavHtml('day', dateKey)}
+    ${!isToday ? '<p class="center"><a class="link small" href="#/day">Back to today</a></p>' : ''}
 
     ${data.focusAreas.length === 0 ? `
       <div class="hint">Tip: <a class="link" href="#/focus">add your focus areas</a> first so you can link tasks to them.</div>` : ''}
 
+    ${isToday && isEvening ? `
+      <div class="hint">Evening routine:
+        <a class="link" href="#/checkin">check in</a> on today, then
+        <a class="link" href="#/plan">plan tomorrow</a>.</div>` : ''}
+
+    ${quickAddHtml()}
+    ${taskListsHtml(day)}
+  `;
+
+  bindTaskEvents(container, dateKey);
+}
+
+// The title bar with ‹ › arrows. `route` is the screen the arrows go to ("day" or "checkin").
+function dayNavHtml(route, dateKey, subtitle = '') {
+  return `
+    <div class="day-nav">
+      <a class="btn ghost" href="#/${route}/${addDays(dateKey, -1)}" aria-label="Previous day">‹</a>
+      <div class="day-title">
+        <h2>${formatDayTitle(dateKey)}</h2>
+        <div class="muted small">${subtitle ? subtitle + ' · ' : ''}${formatLongDate(dateKey)}</div>
+      </div>
+      <a class="btn ghost" href="#/${route}/${addDays(dateKey, 1)}" aria-label="Next day">›</a>
+    </div>`;
+}
+
+function quickAddHtml() {
+  return `
     <form id="quick-add" class="quick-add">
       <input name="title" placeholder="Add a task…" required maxlength="80" autocomplete="off">
       <div class="quick-add-row">
@@ -35,37 +58,50 @@ function renderDayPage(container, dateKey) {
         <button class="btn primary">Add</button>
       </div>
       <p class="muted small">Times are optional. Add them to block out time in your schedule.</p>
-    </form>
+    </form>`;
+}
 
-    ${day.tasks.length ? `<div class="progress-line">
-        <div class="bar"><span style="width:${Math.round((doneCount / day.tasks.length) * 100)}%"></span></div>
-        <span class="muted small">${doneCount} of ${day.tasks.length} done</span>
-      </div>` : ''}
+// Progress bar + Schedule + Tasks for one day.
+function taskListsHtml(day) {
+  const timed = day.tasks.filter((t) => t.start).sort((a, b) => a.start.localeCompare(b.start));
+  const untimed = day.tasks.filter((t) => !t.start);
+  const doneCount = day.tasks.filter((t) => t.done).length;
 
+  if (day.tasks.length === 0) {
+    return '<div class="empty"><p>Nothing planned for this day yet.</p></div>';
+  }
+  return `
+    <div class="progress-line">
+      <div class="bar"><span style="width:${Math.round((doneCount / day.tasks.length) * 100)}%"></span></div>
+      <span class="muted small">${doneCount} of ${day.tasks.length} done</span>
+    </div>
     ${taskSection('Schedule', timed)}
-    ${taskSection('Tasks', untimed)}
-    ${day.tasks.length === 0 ? '<div class="empty"><p>Nothing planned for this day yet.</p></div>' : ''}
-  `;
+    ${taskSection('Tasks', untimed)}`;
+}
 
-  // Quick add form
-  container.querySelector('#quick-add').onsubmit = (event) => {
-    event.preventDefault(); // stop the browser reloading the page
-    const form = new FormData(event.target);
-    const task = cleanTask({
-      id: makeId(),
-      title: form.get('title'),
-      focusId: form.get('focusId'),
-      start: form.get('start'),
-      end: form.get('end'),
-      done: false,
-    });
-    if (!task) return;
-    lastFocusId = task.focusId;
-    getDay(dateKey).tasks.push(task);
-    saveData();
-    render();
-    document.querySelector('#quick-add input[name="title"]').focus();
-  };
+// Makes the quick-add form, tick boxes, edit and delete buttons work.
+function bindTaskEvents(container, dateKey) {
+  const quickAdd = container.querySelector('#quick-add');
+  if (quickAdd) {
+    quickAdd.onsubmit = (event) => {
+      event.preventDefault(); // stop the browser reloading the page
+      const form = new FormData(event.target);
+      const task = cleanTask({
+        id: makeId(),
+        title: form.get('title'),
+        focusId: form.get('focusId'),
+        start: form.get('start'),
+        end: form.get('end'),
+        done: false,
+      });
+      if (!task) return;
+      lastFocusId = task.focusId;
+      getDay(dateKey).tasks.push(task);
+      saveData();
+      render();
+      document.querySelector('#quick-add input[name="title"]').focus();
+    };
+  }
 
   // Tick / untick
   container.querySelectorAll('[data-toggle]').forEach((box) => {
@@ -113,6 +149,20 @@ function cleanTask(task) {
   return task;
 }
 
+// How many minutes a time block lasts (0 if it has no end time).
+function taskMinutes(task) {
+  if (!task.start || !task.end) return 0;
+  const toMins = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  return toMins(task.end) - toMins(task.start);
+}
+
+// 90 -> "1h 30m"
+function formatMinutes(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return [h ? `${h}h` : '', m ? `${m}m` : ''].filter(Boolean).join(' ') || '0m';
+}
+
 // The <option>s for the focus area dropdown, highest priority first.
 function focusOptions(selectedId) {
   const options = sortedFocusAreas().map((area) =>
@@ -130,12 +180,13 @@ function taskSection(title, tasks) {
 function taskHtml(task) {
   const area = getFocusArea(task.focusId);
   const time = task.start ? `${task.start}${task.end ? '–' + task.end : ''}` : '';
-  const meta = [time, area ? esc(area.name) : ''].filter(Boolean).join(' · ');
+  const moved = task.movedTo ? `moved to ${formatDayTitle(task.movedTo).toLowerCase()}` : '';
+  const meta = [time, area ? esc(area.name) : '', moved].filter(Boolean).join(' · ');
 
   return `
-    <li class="task ${task.done ? 'done' : ''}" style="--accent:${area ? esc(area.color) : 'var(--border)'}">
+    <li class="task ${task.done ? 'done' : ''} ${task.movedTo ? 'moved' : ''}" style="--accent:${area ? esc(area.color) : 'var(--border)'}">
       <label class="check">
-        <input type="checkbox" data-toggle="${task.id}" ${task.done ? 'checked' : ''} aria-label="Done">
+        <input type="checkbox" data-toggle="${task.id}" ${task.done ? 'checked' : ''} ${task.movedTo ? 'disabled' : ''} aria-label="Done">
         <span></span>
       </label>
       <button class="task-body" data-edit-task="${task.id}">

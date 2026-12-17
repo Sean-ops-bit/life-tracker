@@ -209,6 +209,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 .task-title { overflow-wrap: anywhere; }
 .task-meta { font-size: 0.8rem; color: var(--muted); }
 .task.done .task-title { text-decoration: line-through; color: var(--muted); }
+.task.moved { opacity: 0.5; border-style: dashed; }
+.task.moved .check { cursor: default; }
 
 /* Round tick box */
 .check { position: relative; display: flex; padding: 8px; cursor: pointer; }
@@ -221,6 +223,62 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 .check input:checked + span { background: var(--accent); border-color: var(--accent); }
 .check input:checked + span::after { content: "✓"; color: #0b0d12; font-weight: 800; font-size: 0.85rem; }
 .check input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- Shared bits for Check-in and Plan ---------- */
+.btn.wide { width: 100%; margin-top: 20px; }
+.hint.good { border-left-color: #4fd1a5; }
+.hint.warn { border-left-color: #f6ad55; }
+.warn-text { color: #f6ad55; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 14px;
+}
+.panel p { margin: 10px 0; }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 6px; }
+.section-head .section-title { margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chip {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+/* A task row that isn't clickable (used in "Unfinished today") */
+.task-body.static { cursor: default; padding-left: 6px; }
+
+/* Check-in rating rows */
+.rating-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.rating-row { display: flex; flex-direction: column; gap: 6px; }
+.rating-label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.rating-row .seg span { min-height: 40px; }
+.rating-row .seg input:checked + span { background: var(--accent); border-color: var(--accent); }
+
+/* Plan tomorrow: one row per focus area */
+.area-plan { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.area-plan-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 8px 8px 12px;
+}
+.area-plan-main { flex: 1; min-width: 0; }
+
+@media (min-width: 640px) {
+  .rating-row { flex-direction: row; align-items: center; justify-content: space-between; }
+  .rating-row .segmented { width: 280px; }
+}
 
 /* ---------- Pop-up dialog ---------- */
 dialog {
