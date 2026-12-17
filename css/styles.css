@@ -416,6 +416,18 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 .tabbar a.active { color: var(--primary); }
 .tabbar a.active .tab-icon { filter: none; opacity: 1; }
 
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+/* Very narrow phones: shrink tab labels so all six fit */
+@media (max-width: 360px) {
+  .tabbar a { font-size: 0.68rem; }
+}
+
+/* People who've asked their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+
 /* ---------- Wider screens (tablets / laptops) ---------- */
 @media (min-width: 640px) {
   .quick-add-row { grid-template-columns: 2fr 1fr 1fr auto; }

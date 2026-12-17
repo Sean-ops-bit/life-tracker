@@ -59,4 +59,21 @@ window.addEventListener('hashchange', () => {
   render();
   window.scrollTo(0, 0);
 });
+
+// If the app was left open overnight, "Today" would be yesterday when you come
+// back. So when the app is shown again on a new day, redraw it.
+let renderedOn = todayKey();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && todayKey() !== renderedOn) {
+    renderedOn = todayKey();
+    render();
+  }
+});
+
+// Lets the app work offline and be installed on a phone's home screen.
+// (Only works when the app is served from a web address, not opened as a file.)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js');
+}
+
 render();

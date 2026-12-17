@@ -56,6 +56,54 @@ function getDay(dateKey) {
   return data.days[dateKey];
 }
 
+// ---------- Backups ----------
+// Your data only lives in this browser. Clearing browser data, or switching
+// to another browser or device, would lose it, so back it up now and then.
+
+// Saves everything to a .json file in your Downloads folder.
+function downloadBackup() {
+  data.settings.lastBackup = todayKey();
+  saveData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `life-tracker-backup-${todayKey()}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+// Replaces everything with the contents of a backup file.
+function restoreBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let restored;
+    try {
+      restored = JSON.parse(reader.result);
+    } catch (error) {
+      alert('That file isn\'t a Life Tracker backup (it couldn\'t be read).');
+      return;
+    }
+    if (!Array.isArray(restored.focusAreas) || typeof restored.days !== 'object') {
+      alert('That file isn\'t a Life Tracker backup.');
+      return;
+    }
+    if (!confirm('Replace ALL your current data with this backup?')) return;
+    data = { focusAreas: restored.focusAreas, days: restored.days || {}, settings: restored.settings || {} };
+    saveData();
+    render();
+    alert('Backup restored.');
+  };
+  reader.readAsText(file);
+}
+
+function eraseAllData() {
+  if (!confirm('Erase ALL your focus areas, plans, check-ins and settings? This can\'t be undone.')) return;
+  if (!confirm('Last chance: really erase everything? (Download a backup first if you might want it.)')) return;
+  data = emptyData();
+  saveData();
+  render();
+}
+
 // Makes text safe to put inside HTML (stops "<b>" in a task name from becoming bold).
 function esc(text) {
   return String(text ?? '').replace(/[&<>"']/g, (c) => ({

@@ -34,7 +34,22 @@ function renderFocusPage(container) {
       </div>` : ''}
 
     <ul class="card-list">${areas.map(focusCardHtml).join('')}</ul>
+
+    ${yourDataHtml()}
   `;
+
+  // Backup buttons
+  container.querySelector('#backup-download').onclick = () => {
+    downloadBackup();
+    render();
+  };
+  const fileInput = container.querySelector('#backup-file');
+  container.querySelector('#backup-restore').onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    if (fileInput.files[0]) restoreBackup(fileInput.files[0]);
+    fileInput.value = '';
+  };
+  container.querySelector('#erase-all').onclick = eraseAllData;
 
   // Wire up the buttons we just drew.
   container.querySelector('#add-focus').onclick = () => openFocusForm();
@@ -47,6 +62,29 @@ function renderFocusPage(container) {
   container.querySelectorAll('[data-delete]').forEach((btn) => {
     btn.onclick = () => deleteFocusArea(btn.dataset.delete);
   });
+}
+
+// The "Your data" box: backup, restore, erase.
+function yourDataHtml() {
+  const last = data.settings.lastBackup;
+  const daysUsed = Object.keys(data.days).length;
+  const daysSinceBackup = last ? Math.round((keyToDate(todayKey()) - keyToDate(last)) / 86400000) : null;
+  const needsBackup = daysUsed >= 7 && (daysSinceBackup === null || daysSinceBackup >= 14);
+
+  return `
+    <h3 class="section-title">Your data</h3>
+    <div class="panel">
+      <p class="small">Everything is saved only in this browser, on this device.
+        Download a backup now and then so you don't lose it.</p>
+      ${needsBackup ? `<div class="hint warn">${last ? `Last backup was ${daysSinceBackup} days ago.` : 'You haven\'t made a backup yet.'}</div>` : ''}
+      ${last && !needsBackup ? `<p class="muted small">Last backup: ${formatLongDate(last)}</p>` : ''}
+      <div class="button-row">
+        <button class="btn" id="backup-download">⬇ Download backup</button>
+        <button class="btn" id="backup-restore">⬆ Restore from backup</button>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      </div>
+      <p><button class="btn small ghost danger" id="erase-all">Erase all data</button></p>
+    </div>`;
 }
 
 function focusCardHtml(area) {
