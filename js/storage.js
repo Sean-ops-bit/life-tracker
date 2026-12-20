@@ -8,8 +8,11 @@
 //     "2026-12-17": {
 //       tasks: [ { id, title, focusId, start, end, done, movedTo? } ],
 //       checkin: { ratings: { <focusId>: 1-5 }, note, completedAt }   (added by the check-in)
+//       basics: { wake: true, gym: true, "meal:lunch": true, "stretch:<id>": true, ... }
 //     }
 //   },
+//   routine: { wakeTime, bedTime, gymSplit, morning: [...], stretches: [...], night: [...] }
+//   deadlines: [ { id, title, due: "2027-01-10", done } ]           (college)
 //   settings: {
 //     rules: { <ruleId>: { enabled, threshold, tips: [...] } }   (your edits on the Tips screen)
 //   }
@@ -17,24 +20,35 @@
 
 const STORAGE_KEY = 'lifeTracker.v1';
 
+// Fills in anything missing, so older saved data (from before a feature
+// existed) keeps working. Nothing you entered is ever thrown away here.
+function withDefaults(saved) {
+  return {
+    focusAreas: saved.focusAreas || [],
+    days: saved.days || {},
+    settings: saved.settings || {},
+    routine: { ...defaultRoutine(), ...(saved.routine || {}) },
+    deadlines: saved.deadlines || [],
+  };
+}
+
 function emptyData() {
-  return { focusAreas: [], days: {}, settings: {} };
+  return withDefaults({});
 }
 
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) return emptyData();
+  let parsed;
   try {
-    const parsed = JSON.parse(saved);
-    return {
-      focusAreas: parsed.focusAreas || [],
-      days: parsed.days || {},
-      settings: parsed.settings || {},
-    };
+    parsed = JSON.parse(saved);
   } catch (error) {
-    console.error('Saved data was unreadable, starting fresh.', error);
+    // Keep a copy of the unreadable text, just in case, before starting fresh.
+    localStorage.setItem(STORAGE_KEY + '.unreadable', saved);
+    console.error('Saved data was unreadable, starting fresh (a copy was kept).', error);
     return emptyData();
   }
+  return withDefaults(parsed);
 }
 
 // `data` is the single source of truth the whole app reads from.
@@ -89,7 +103,7 @@ function restoreBackup(file) {
       return;
     }
     if (!confirm('Replace ALL your current data with this backup?')) return;
-    data = { focusAreas: restored.focusAreas, days: restored.days || {}, settings: restored.settings || {} };
+    data = withDefaults(restored);
     saveData();
     render();
     alert('Backup restored.');

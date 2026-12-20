@@ -1,5 +1,5 @@
 // planner.js
-// The daily planner: one page per day with tasks.
+// Tasks for a day (shown at the bottom of the Today screen).
 // A task with a start time is a "time block" and shows in the Schedule section.
 // A task without a time shows in the Tasks list.
 //
@@ -9,30 +9,6 @@
 
 // Remembers the focus area you picked last, so adding several tasks is quicker.
 let lastFocusId = '';
-
-function renderDayPage(container, dateKey) {
-  const day = data.days[dateKey] || { tasks: [] };
-  const isToday = dateKey === todayKey();
-  const isEvening = new Date().getHours() >= 17;
-
-  container.innerHTML = `
-    ${dayNavHtml('day', dateKey)}
-    ${!isToday ? '<p class="center"><a class="link small" href="#/day">Back to today</a></p>' : ''}
-
-    ${data.focusAreas.length === 0 ? `
-      <div class="hint">Tip: <a class="link" href="#/focus">add your focus areas</a> first so you can link tasks to them.</div>` : ''}
-
-    ${isToday && isEvening ? `
-      <div class="hint">Evening routine:
-        <a class="link" href="#/checkin">check in</a> on today, then
-        <a class="link" href="#/plan">plan tomorrow</a>.</div>` : ''}
-
-    ${quickAddHtml()}
-    ${taskListsHtml(day)}
-  `;
-
-  bindTaskEvents(container, dateKey);
-}
 
 // The title bar with ‹ › arrows. `route` is the screen the arrows go to ("day" or "checkin").
 function dayNavHtml(route, dateKey, subtitle = '') {

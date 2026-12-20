@@ -2,35 +2,43 @@
 // The "glue": decides which screen to show, and holds the shared pop-up helper.
 //
 // The app uses the part of the address after "#" to know which screen you're on:
-//   #/day              -> today's planner
-//   #/day/2026-12-18   -> the planner for that date
+//   #/day              -> Today: your basics, gym, deadlines and tasks
+//   #/day/2026-12-18   -> the same for another date
+//   #/college          -> college deadlines
 //   #/checkin          -> today's check-in (or #/checkin/2026-12-16 for another day)
 //   #/plan             -> plan tomorrow
 //   #/progress         -> charts and streaks
-//   #/tips             -> suggestions for areas you're struggling with
-//   #/focus            -> focus areas
+//   #/settings         -> times, gym split, links to the screens below
+//   #/tips             -> suggestions (reached from Settings)
+//   #/focus            -> focus areas + backups (reached from Settings)
 
 function render() {
   const parts = (location.hash || '#/day').replace(/^#\/?/, '').split('/');
-  const pages = ['day', 'checkin', 'plan', 'progress', 'tips', 'focus'];
+  const pages = ['day', 'college', 'checkin', 'plan', 'progress', 'settings', 'tips', 'focus'];
   const page = pages.includes(parts[0]) ? parts[0] : 'day';
   const dateKey = isValidKey(parts[1] || '') ? parts[1] : todayKey();
   const app = document.getElementById('app');
 
   if (page === 'focus') renderFocusPage(app);
+  else if (page === 'college') renderCollegePage(app);
+  else if (page === 'settings') renderSettingsPage(app);
   else if (page === 'plan') renderPlanPage(app);
   else if (page === 'progress') renderProgressPage(app);
   else if (page === 'tips') renderTipsPage(app);
   else if (page === 'checkin') renderCheckinPage(app, dateKey);
-  else renderDayPage(app, dateKey);
+  else renderTodayPage(app, dateKey);
 
   renderBanner(); // the automatic-backup banner, if it needs your attention
 
-  // Highlight the current tab in the bottom bar.
-  const activeTab = page;
+  // Highlight the current tab in the bottom bar. Focus and Tips live under Settings.
+  const activeTab = page === 'focus' || page === 'tips' ? 'settings' : page;
   document.querySelectorAll('.tabbar a').forEach((link) => {
     link.classList.toggle('active', link.dataset.tab === activeTab);
   });
+
+  // A red dot on the College tab when something is due within 3 days.
+  const collegeTab = document.querySelector('.tabbar a[data-tab="college"]');
+  if (collegeTab) collegeTab.classList.toggle('alert', urgentDeadlineCount() > 0);
 }
 
 // Shows a pop-up form. `onSave` gets the form's values when you press Save.

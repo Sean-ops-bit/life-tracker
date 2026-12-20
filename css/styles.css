@@ -374,6 +374,156 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 .inline-input input { width: 90px; }
 code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
 
+/* ---------- Today screen: basics ---------- */
+.section-card {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 10px 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.card-head h3 { font-size: 1rem; flex: 1; }
+.count { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+.check-list { list-style: none; margin: 0; padding: 0; }
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;            /* big, thumb-friendly rows */
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.check-row input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; }
+.tick {
+  flex-shrink: 0;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.check-row input:checked + .tick { background: #4fd1a5; border-color: #4fd1a5; }
+.check-row input:checked + .tick::after { content: "✓"; color: #0b0d12; font-weight: 800; font-size: 0.9rem; }
+.check-row input:focus-visible + .tick { outline: 2px solid var(--primary); outline-offset: 2px; }
+.basic.done .basic-label { color: var(--muted); text-decoration: line-through; }
+.basic + .basic { border-top: 1px solid var(--border); }
+
+.section-card.collapsed {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+  color: #4fd1a5;
+  font-weight: 600;
+  border-style: dashed;
+}
+
+/* Gym */
+.gym-card { border-left: 4px solid var(--primary); }
+.gym-card.done { border-left-color: #4fd1a5; }
+.gym-card.rest { border-left-color: var(--muted); }
+.gym-title { display: block; font-size: 1.15rem; font-weight: 700; }
+.check-row.big { min-height: 56px; }
+.check-row.big .tick { width: 32px; height: 32px; }
+
+/* Meals */
+.chips-label { margin: 8px 0 6px; }
+.chips-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.chip-toggle {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip-toggle.on { background: rgba(79, 209, 165, 0.15); border-color: #4fd1a5; color: #4fd1a5; }
+@media (min-width: 480px) { .chips-row { grid-template-columns: repeat(4, 1fr); } }
+
+/* Editing a list */
+.section-card.editing { border-color: var(--primary); }
+.edit-list { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.edit-row { display: flex; align-items: center; gap: 2px; background: var(--bg); border-radius: 10px; padding: 2px 2px 2px 4px; }
+.edit-label {
+  flex: 1; min-width: 0; min-height: 44px;
+  text-align: left; background: none; border: none; color: var(--text);
+  font: inherit; padding: 6px 8px; cursor: pointer; overflow-wrap: anywhere;
+}
+.icon-btn:disabled { opacity: 0.25; cursor: default; }
+.icon-btn.danger-icon:hover { color: var(--danger); }
+.add-row { display: flex; gap: 8px; margin-top: 8px; }
+.add-row input { flex: 1; }
+
+/* ---------- College deadlines ---------- */
+.level-later    { --level: var(--muted); }
+.level-upcoming { --level: #f6e05e; }
+.level-soon     { --level: #f6ad55; }
+.level-urgent   { --level: #ff7a7a; }
+.level-overdue  { --level: #ff4d4d; }
+.level-done     { --level: var(--border); }
+
+.deadline-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin: 8px 0 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--level);
+  color: var(--text);
+  text-decoration: none;
+}
+.deadline-alert.level-urgent, .deadline-alert.level-overdue { background: rgba(255, 90, 90, 0.10); }
+.deadline-icon { font-size: 1.5rem; }
+.deadline-main { flex: 1; display: flex; flex-direction: column; }
+.deadline-main span { font-size: 0.85rem; color: var(--level); font-weight: 600; }
+.deadline-more { font-size: 0.75rem; color: var(--muted); text-align: right; }
+
+.task.deadline { border-left-color: var(--level); }
+.deadline-add-row { display: flex; gap: 8px; align-items: flex-end; }
+.deadline-add-row .field { flex: 1; margin: 0; }
+.field.compact { font-size: 0.8rem; }
+
+/* ---------- Settings ---------- */
+.split-list { padding: 4px 14px; }
+.split-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; border-bottom: 1px solid var(--border);
+}
+.split-row:last-child { border-bottom: none; }
+.split-row select { width: auto; min-width: 150px; }
+.split-row.is-today span:first-child { font-weight: 700; }
+.link-list { display: flex; flex-direction: column; padding: 0 14px; }
+.link-list a {
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: 52px; color: var(--text); text-decoration: none; font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+.link-list a:last-child { border-bottom: none; }
+.link-list a span { color: var(--muted); font-size: 1.3rem; }
+
+/* Red dot on a tab that needs attention */
+.tabbar a { position: relative; }
+.tabbar a.alert::after {
+  content: "";
+  position: absolute;
+  top: 6px; left: calc(50% + 10px);
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #ff4d4d;
+}
+
 /* ---------- Pop-up dialog ---------- */
 dialog {
   width: min(92vw, 460px);

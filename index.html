@@ -25,24 +25,28 @@
   <!-- Each screen is drawn inside here by JavaScript -->
   <main id="app"></main>
 
-  <!-- Bottom navigation (more tabs arrive in later stages) -->
+  <!-- Bottom navigation -->
   <nav class="tabbar">
-    <a href="#/day" data-tab="day"><span class="tab-icon">📅</span>Day</a>
+    <a href="#/day" data-tab="day"><span class="tab-icon">📅</span>Today</a>
+    <a href="#/college" data-tab="college"><span class="tab-icon">📚</span>College</a>
     <a href="#/checkin" data-tab="checkin"><span class="tab-icon">✅</span>Check-in</a>
     <a href="#/plan" data-tab="plan"><span class="tab-icon">🌙</span>Plan</a>
     <a href="#/progress" data-tab="progress"><span class="tab-icon">📈</span>Progress</a>
-    <a href="#/tips" data-tab="tips"><span class="tab-icon">💡</span>Tips</a>
-    <a href="#/focus" data-tab="focus"><span class="tab-icon">🎯</span>Focus</a>
+    <a href="#/settings" data-tab="settings"><span class="tab-icon">⚙️</span>Settings</a>
   </nav>
 
   <!-- One shared pop-up used for add/edit forms -->
   <dialog id="dialog"></dialog>
 
-  <!-- Order matters: helpers first, app.js last -->
+  <!-- Order matters: routine.js before storage.js, helpers next, app.js last -->
+  <script src="js/routine.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/dates.js"></script>
   <script src="js/focus.js"></script>
   <script src="js/planner.js"></script>
+  <script src="js/today.js"></script>
+  <script src="js/college.js"></script>
+  <script src="js/settings.js"></script>
   <script src="js/checkin.js"></script>
   <script src="js/plan.js"></script>
   <script src="js/stats.js"></script>
